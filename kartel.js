@@ -39,8 +39,19 @@ artists.push(['GreenTeck','Canada','greenteck.webp','Freestyle Session','21:00',
 bios.en.push('Freestyle session with GreenTeck (Canada).');
 bios.de.push('Freestyle-Session mit GreenTeck (Kanada).');
 bios.it.push('Sessione freestyle con GreenTeck (Canada).');
-function render(lang){language=lang;document.documentElement.lang=lang;document.querySelectorAll('[data-i]').forEach(el=>{if(translations[lang][el.dataset.i])el.textContent=translations[lang][el.dataset.i];});document.getElementById('cards').innerHTML=artists.map((a,i)=>{const country=i===4?(lang==='de'?'Kanada':'Canada'):lang==='it'?['Corea del Sud','Stati Uniti','Francia','Francia'][i]:lang==='fr'?a[1]:i===0?(lang==='en'?'South Korea':'Südkorea'):i===1?'USA':lang==='de'?'Frankreich':'France';return `<article class="artist"><div class="portrait"><img src="assets/kartel/${a[2]}" alt="${a[0]}" loading="lazy"${i===4?' onerror="this.hidden=true;this.parentElement.style.background=\'linear-gradient(145deg,#292929,#111)\'"':''}><span class="number">0${i+1} / WORKSHOP</span></div><span class="button workshop-register" aria-disabled="true" style="opacity:.65;cursor:default">50 CHF · SOLD OUT</span><p class="workshop-pass"><a href="#inscriptions">${lang==='it'?'Pass 5 workshop: 100 CHF':lang==='en'?'All five workshops: CHF 100':lang==='de'?'Alle fünf Workshops: CHF 100':'Pass 5 workshops : 100 CHF'} ↗</a></p><p class="country">${country.toUpperCase()}</p><div class="artist-name-row"><h3>${a[0]}</h3><span aria-hidden="true">—</span><a class="artist-name-registration" href="#inscriptions">${lang==='it'?'PASS COMPLETO':lang==='en'?'FULL PASS':lang==='de'?'KOMPLETTPASS':'PASS COMPLET'} ↓</a></div><p class="style">${a[3]}</p><p class="time">${a[4]==='À confirmer'?(lang==='it'?'Orario da confermare':lang==='en'?'Time to be confirmed':lang==='de'?'Uhrzeit folgt':'Horaire à confirmer'):a[4]}${i===4?'':'<span>1h30</span>'}</p><details><summary>${lang==='it'?'Biografia':lang==='en'?'Biography':lang==='de'?'Biografie':'Biographie'}</summary><p>${lang==='fr'?a[5]:bios[lang][i]}</p></details></article>`;}).join('');videoLabel();}
+// The early-bird offer ends at midnight in Geneva after 4 January 2027.
+const workshopPriceDeadline=Date.parse('2027-01-05T00:00:00+01:00');
+const workshopPrice=(now=Date.now())=>now<workshopPriceDeadline?100:160;
+const offerCopy={
+ fr:{label:'OFFRE EXCEPTIONNELLE · PASS 5 WORKSHOPS',regular:'PASS 5 WORKSHOPS',deadline:'JUSQU’AU 4 JANVIER 2027 INCLUS',next:'DÈS LE 5 JANVIER : 160 CHF',cta:'RÉSERVE TON PASS ↗'},
+ en:{label:'SPECIAL OFFER · 5-WORKSHOP PASS',regular:'5-WORKSHOP PASS',deadline:'UNTIL 4 JANUARY 2027 INCLUSIVE',next:'FROM 5 JANUARY: CHF 160',cta:'BOOK YOUR PASS ↗'},
+ de:{label:'SONDERANGEBOT · PASS FÜR 5 WORKSHOPS',regular:'PASS FÜR 5 WORKSHOPS',deadline:'BIS EINSCHLIESSLICH 4. JANUAR 2027',next:'AB 5. JANUAR: CHF 160',cta:'JETZT PASS BUCHEN ↗'},
+ it:{label:'OFFERTA SPECIALE · PASS 5 WORKSHOP',regular:'PASS 5 WORKSHOP',deadline:'FINO AL 4 GENNAIO 2027 INCLUSO',next:'DAL 5 GENNAIO: 160 CHF',cta:'PRENOTA IL TUO PASS ↗'}
+};
+function renderWorkshopOffer(lang){const p=workshopPrice(),t=offerCopy[lang];const early=p===100;document.querySelectorAll('[data-offer]').forEach(el=>{const key=el.dataset.offer;el.hidden=!early&&(key==='deadline'||key==='next');el.textContent=key==='price'?(lang==='en'||lang==='de'?'CHF '+p:p+' CHF'):key==='label'&&!early?t.regular:t[key];});}
+function render(lang){renderWorkshopOffer(lang);language=lang;document.documentElement.lang=lang;document.querySelectorAll('[data-i]').forEach(el=>{if(translations[lang][el.dataset.i])el.textContent=['intro','twintPrices'].includes(el.dataset.i)?translations[lang][el.dataset.i].replace(/100/g,String(workshopPrice())):translations[lang][el.dataset.i];});document.getElementById('cards').innerHTML=artists.map((a,i)=>{const country=i===4?(lang==='de'?'Kanada':'Canada'):lang==='it'?['Corea del Sud','Stati Uniti','Francia','Francia'][i]:lang==='fr'?a[1]:i===0?(lang==='en'?'South Korea':'Südkorea'):i===1?'USA':lang==='de'?'Frankreich':'France';return `<article class="artist"><div class="portrait"><img src="assets/kartel/${a[2]}" alt="${a[0]}" loading="lazy"${i===4?' onerror="this.hidden=true;this.parentElement.style.background=\'linear-gradient(145deg,#292929,#111)\'"':''}><span class="number">0${i+1} / WORKSHOP</span></div><span class="button workshop-register" aria-disabled="true" style="opacity:.65;cursor:default">50 CHF · SOLD OUT</span><p class="workshop-pass"><a href="#inscriptions">${(lang==='it'?'Pass 5 workshop: 100 CHF':lang==='en'?'All five workshops: CHF 100':lang==='de'?'Alle fünf Workshops: CHF 100':'Pass 5 workshops : 100 CHF').replace('100',String(workshopPrice()))} ↗</a></p><p class="country">${country.toUpperCase()}</p><div class="artist-name-row"><h3>${a[0]}</h3><span aria-hidden="true">—</span><a class="artist-name-registration" href="#inscriptions">${lang==='it'?'PASS COMPLETO':lang==='en'?'FULL PASS':lang==='de'?'KOMPLETTPASS':'PASS COMPLET'} ↓</a></div><p class="style">${a[3]}</p><p class="time">${a[4]==='À confirmer'?(lang==='it'?'Orario da confermare':lang==='en'?'Time to be confirmed':lang==='de'?'Uhrzeit folgt':'Horaire à confirmer'):a[4]}${i===4?'':'<span>1h30</span>'}</p><details><summary>${lang==='it'?'Biografia':lang==='en'?'Biography':lang==='de'?'Biografie':'Biographie'}</summary><p>${lang==='fr'?a[5]:bios[lang][i]}</p></details></article>`;}).join('');videoLabel();}
 document.getElementById('language').addEventListener('change',e=>render(e.target.value));toggle.addEventListener('click',()=>{if(video.paused)video.play().catch(videoLabel);else video.pause();});video.addEventListener('play',videoLabel);video.addEventListener('pause',videoLabel);if(matchMedia('(prefers-reduced-motion: reduce)').matches){video.autoplay=false;video.pause();}render('fr');
+let displayedWorkshopPrice=workshopPrice();function refreshWorkshopPrice(){const p=workshopPrice();if(p===displayedWorkshopPrice)return;displayedWorkshopPrice=p;render(language);document.dispatchEvent(new Event('workshop-price-change'));}setInterval(refreshWorkshopPrice,15000);document.addEventListener('visibilitychange',refreshWorkshopPrice);
 
 
 ;(() => {
@@ -52,16 +63,17 @@ const selector=document.getElementById('language');
 const total=document.getElementById('registration-total');
 const status=document.getElementById('registration-status');
 const stage=document.getElementById('registration-stage');
-let busy=false, sent=false, statusKey='';
+let busy=false, sent=false, statusKey='', quotedAmount=null;
 const reference='KARTEL-'+crypto.randomUUID().slice(0,8).toUpperCase();
 const lang=()=>selector.value;
 function update(){
  const t=text[lang()];
- document.querySelectorAll('[data-r]').forEach(el=>el.textContent=t[el.dataset.r]);
+ const price=quotedAmount??workshopPrice();
+ document.querySelectorAll('[data-r]').forEach(el=>el.textContent=el.dataset.r==='all'?t.all.replace('100',String(price)):t[el.dataset.r]);
  form.elements.formula.value='all';
  stage.disabled=true;
  document.getElementById('stage-field').hidden=true;
- total.textContent='100 CHF';
+ total.textContent=price+' CHF';
  form.querySelector('button[type=submit]').textContent=busy?t.sending:t.submit;
 
  const method=form.elements.payment_method.value;
@@ -89,12 +101,13 @@ document.getElementById('cards').addEventListener('click',event=>{
 });
 form.addEventListener('change',update);
 selector.addEventListener('change',update);
+ document.addEventListener('workshop-price-change',update);
 form.addEventListener('submit',async e=>{
  e.preventDefault();
  if(busy||sent||!form.reportValidity())return;
- busy=true;statusKey='';status.textContent='';
+ quotedAmount=workshopPrice();busy=true;statusKey='';status.textContent='';
  const button=form.querySelector('button[type=submit]');button.disabled=true;update();
- const amount=100;
+ const amount=quotedAmount;
  const data=new FormData(form);
  data.set('formula','All five workshops');
  data.set('workshops',Array.from(stage.options).map(o=>o.value).join(' | '));
@@ -110,7 +123,7 @@ form.addEventListener('submit',async e=>{
  document.getElementById('payment-amount').textContent=amount+' CHF';
  document.getElementById('payment-reference').textContent=reference;
  const panel=document.getElementById('registration-payment');panel.hidden=false;panel.style.display='flex';
- }catch(error){statusKey='error';button.disabled=false;}
+ }catch(error){quotedAmount=null;statusKey='error';button.disabled=false;}
  finally{clearTimeout(timeout);busy=false;update();}
 });
 update();
@@ -170,14 +183,14 @@ form.addEventListener('submit',async event=>{
  const data=new FormData(form);
  data.set('reference',reference);data.set('language',selector.value);
  data.set('amount_chf','0');data.set('payment_status','Free — no payment required');
- busy=true;statusKey='';status.textContent='';button.disabled=true;refresh();
+ quotedAmount=workshopPrice();busy=true;statusKey='';status.textContent='';button.disabled=true;refresh();
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
  try{
   const response=await fetch(form.action,{method:'POST',body:data,headers:{Accept:'application/json'},signal:controller.signal});
   if(!response.ok)throw new Error('Submission rejected');
   sent=true;statusKey='success';
   for(const field of form.elements)field.disabled=true;
- }catch(error){statusKey='error';button.disabled=false;}
+ }catch(error){quotedAmount=null;statusKey='error';button.disabled=false;}
  finally{clearTimeout(timer);busy=false;refresh();}
 });
 refresh();
