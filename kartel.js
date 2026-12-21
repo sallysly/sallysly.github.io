@@ -40,6 +40,20 @@ bios.en.push('Freestyle session with GreenTeck (Canada).');
 bios.de.push('Freestyle-Session mit GreenTeck (Kanada).');
 bios.it.push('Sessione freestyle con GreenTeck (Canada).');
 // The early-bird offer ends at midnight in Geneva after 4 January 2027.
+// Keep the selected payment platform identifiable even if email software translates brand names.
+const paymentPlatforms=Object.freeze({
+ TWINT:{code:'TW-01',recipient:'+41 79 814 67 00'},
+ PayPal:{code:'PP-02',recipient:'sallysly@hotmail.com'},
+ Revolut:{code:'RV-03',recipient:'revolut.me/salleyxae5'}
+});
+function addPaymentPlatform(data,method,registrationType,amount){
+ const platform=paymentPlatforms[method];
+ if(!platform)throw new Error('Unknown payment platform');
+ data.set('payment_method',method);
+ data.set('plateforme_de_paiement',method+' ['+platform.code+'] — '+platform.recipient);
+ data.set('code_plateforme',platform.code);
+ data.set('_subject','Esprit du Cercle | '+registrationType+' | '+amount+' CHF | '+method+' ['+platform.code+'] | Paiement à vérifier');
+}
 const workshopPriceDeadline=Date.parse('2027-01-05T00:00:00+01:00');
 const workshopPrice=(now=Date.now())=>now<workshopPriceDeadline?100:160;
 const offerCopy={
@@ -109,6 +123,7 @@ form.addEventListener('submit',async e=>{
  const button=form.querySelector('button[type=submit]');button.disabled=true;update();
  const amount=quotedAmount;
  const data=new FormData(form);
+ addPaymentPlatform(data,form.elements.payment_method.value,'Pass 5 workshops',amount);
  data.set('formula','All five workshops');
  data.set('workshops',Array.from(stage.options).map(o=>o.value).join(' | '));
  data.set('amount_chf',String(amount));data.set('currency','CHF');
@@ -141,7 +156,7 @@ event.preventDefault();if(busy||sent||!form.reportValidity())return;
 busy=true;key='';status.textContent='';button.disabled=true;refresh();
 const method=form.elements.payment_method.value;
 const data=new FormData(form);
-data.set('_subject','Demande entrée Battle 28 février — paiement à vérifier');
+addPaymentPlatform(data,method,'Entrée Battle 28 février',20);
 data.set('ticket_type','Spectator admission — 28 February 2027 — from 14:00');
 data.set('quantity','1');data.set('amount_chf','20');data.set('currency','CHF');
 data.set('reference',reference);data.set('language',selector.value);
